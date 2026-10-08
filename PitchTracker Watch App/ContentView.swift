@@ -211,17 +211,15 @@ struct PitchTrackerView: View {
                                 .foregroundColor(.gray)
                         }
                         Spacer()
+                        // Count sits on the batter line to leave room for a bigger zone
+                        Text("\(s.balls)-\(s.strikes)")
+                            .font(.system(size: 18, weight: .bold, design: .rounded))
+                            .foregroundColor(.white)
                     }
-
-                    // Big count
-                    Text("\(s.balls)-\(s.strikes)")
-                        .font(.system(size: 28, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
-                        .padding(.top, 2)
 
                     // Strike zone
                     StrikeZoneView(pitches: s.pitches)
-                        .frame(width: 90, height: 80)
+                        .frame(width: 120, height: 106)
 
                     // Latest pitch — result + speed + type
                     if let last = s.pitches.last {
