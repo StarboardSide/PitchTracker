@@ -217,9 +217,15 @@ struct PitchTrackerView: View {
                             .foregroundColor(.white)
                     }
 
-                    // Strike zone
-                    StrikeZoneView(pitches: s.pitches)
-                        .frame(width: 120, height: 106)
+                    // Strike zone, centered, with the bases diamond in the spare space to its right
+                    HStack(alignment: .top, spacing: 0) {
+                        Color.clear.frame(width: 34, height: 1)
+                        StrikeZoneView(pitches: s.pitches)
+                            .frame(width: 120, height: 98)
+                        BasesView(first: s.onFirst, second: s.onSecond, third: s.onThird)
+                            .frame(width: 34, height: 26)
+                            .padding(.top, 12)
+                    }
 
                     // Latest pitch — result + speed + type
                     if let last = s.pitches.last {
@@ -329,8 +335,13 @@ struct StrikeZoneView: View {
                 // Pitch dots
                 ForEach(pitches) { pitch in
                     if let x = pitch.zoneX, let y = pitch.zoneY {
+                        // Keep the whole dot inside the frame so wild pitches don't spill onto neighbors
+                        let r = PitchDotView.size / 2
                         PitchDotView(pitch: pitch)
-                            .position(x: x * geo.size.width, y: y * geo.size.height)
+                            .position(
+                                x: min(max(x * geo.size.width, r), geo.size.width - r),
+                                y: min(max(y * geo.size.height, r), geo.size.height - r)
+                            )
                     }
                 }
             }
@@ -338,14 +349,57 @@ struct StrikeZoneView: View {
     }
 }
 
+// MARK: - Bases
+
+struct BasesView: View {
+    let first: Bool
+    let second: Bool
+    let third: Bool
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+            ZStack {
+                // Shifted right of center to keep clear of dots pinned to the zone's right edge
+                let cx = w / 2 + 3
+                BaseMarker(occupied: second).position(x: cx, y: h * 0.28)
+                BaseMarker(occupied: third).position(x: cx - 10, y: h * 0.72)
+                BaseMarker(occupied: first).position(x: cx + 10, y: h * 0.72)
+            }
+        }
+        .accessibilityElement()
+        .accessibilityLabel(accessibilityText)
+    }
+
+    private var accessibilityText: String {
+        let bases = [(first, "first"), (second, "second"), (third, "third")]
+            .filter(\.0).map(\.1)
+        return bases.isEmpty ? "Bases empty" : "Runners on " + bases.joined(separator: " and ")
+    }
+}
+
+struct BaseMarker: View {
+    let occupied: Bool
+
+    var body: some View {
+        Rectangle()
+            .fill(occupied ? Color(red: 0.78, green: 0.72, blue: 0.44) : Color.clear)
+            .overlay(Rectangle().stroke(occupied ? Color.clear : Color.gray, lineWidth: 1))
+            .frame(width: 9, height: 9)
+            .rotationEffect(.degrees(45))
+    }
+}
+
 struct PitchDotView: View {
+    static let size: CGFloat = 14
     let pitch: LivePitch
 
     var body: some View {
         ZStack {
             Circle()
                 .fill(pitch.result.color)
-                .frame(width: 14, height: 14)
+                .frame(width: Self.size, height: Self.size)
             Text("\(pitch.number)")
                 .font(.system(size: 8, weight: .bold, design: .monospaced))
                 .foregroundColor(.white)

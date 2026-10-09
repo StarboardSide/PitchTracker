@@ -124,6 +124,14 @@ struct Linescore: Codable {
     let strikes: Int?
     let outs: Int?
     let teams: LinescoreTeams?
+    let offense: Offense?
+}
+
+// Runners currently on base; a key is absent when the base is empty
+struct Offense: Codable {
+    let first: PlayerInfo?
+    let second: PlayerInfo?
+    let third: PlayerInfo?
 }
 
 struct LinescoreTeams: Codable {
@@ -228,6 +236,9 @@ struct LiveSnapshot {
     let pitcherName: String?
     let batSide: String?       // "L" or "R"
     let pitchHand: String?     // "L" or "R"
+    let onFirst: Bool
+    let onSecond: Bool
+    let onThird: Bool
 }
 
 struct LivePitch: Identifiable {
@@ -279,7 +290,7 @@ class MLBService {
     // which matters when polling every few seconds from a watch.
     private static let liveFields = [
         "liveData", "linescore", "currentInning", "isTopInning", "balls", "strikes", "outs",
-        "teams", "home", "away", "runs", "plays", "currentPlay", "count", "playEvents", "about",
+        "teams", "home", "away", "runs", "offense", "first", "second", "third", "plays", "currentPlay", "count", "playEvents", "about",
         "atBatIndex", "matchup", "batter", "pitcher", "id", "fullName", "batSide", "pitchHand",
         "code", "isPitch", "details", "call", "description", "type", "isInPlay", "isStrike", "isBall",
         "pitchData", "coordinates", "pX", "pZ", "strikeZoneTop", "strikeZoneBottom", "startSpeed", "endSpeed",
@@ -312,7 +323,10 @@ class MLBService {
             batterName: lastName(from: matchup?.batter?.fullName),
             pitcherName: lastName(from: matchup?.pitcher?.fullName),
             batSide: matchup?.batSide?.code,
-            pitchHand: matchup?.pitchHand?.code
+            pitchHand: matchup?.pitchHand?.code,
+            onFirst: line.offense?.first != nil,
+            onSecond: line.offense?.second != nil,
+            onThird: line.offense?.third != nil
         )
     }
 
