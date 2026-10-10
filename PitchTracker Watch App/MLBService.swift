@@ -109,7 +109,12 @@ struct ScheduleDate: Codable {
 // MARK: - Live Game Models
 
 struct LiveGameResponse: Codable {
+    let gameData: LiveGameData?
     let liveData: LiveData
+}
+
+struct LiveGameData: Codable {
+    let status: GameStatus?
 }
 
 struct LiveData: Codable {
@@ -239,6 +244,7 @@ struct LiveSnapshot {
     let onFirst: Bool
     let onSecond: Bool
     let onThird: Bool
+    let isFinal: Bool
 }
 
 struct LivePitch: Identifiable {
@@ -289,6 +295,7 @@ class MLBService {
     // Only the fields the models decode. The full feed is ~900 KB late in a game; this is ~3 KB,
     // which matters when polling every few seconds from a watch.
     private static let liveFields = [
+        "gameData", "status", "abstractGameState", "statusCode", "detailedState",
         "liveData", "linescore", "currentInning", "isTopInning", "balls", "strikes", "outs",
         "teams", "home", "away", "runs", "offense", "first", "second", "third", "plays", "currentPlay", "count", "playEvents", "about",
         "atBatIndex", "matchup", "batter", "pitcher", "id", "fullName", "batSide", "pitchHand",
@@ -326,7 +333,8 @@ class MLBService {
             pitchHand: matchup?.pitchHand?.code,
             onFirst: line.offense?.first != nil,
             onSecond: line.offense?.second != nil,
-            onThird: line.offense?.third != nil
+            onThird: line.offense?.third != nil,
+            isFinal: decoded.gameData?.status?.abstractGameState == "Final"
         )
     }
 

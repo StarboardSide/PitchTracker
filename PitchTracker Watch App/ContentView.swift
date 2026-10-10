@@ -270,6 +270,9 @@ struct PitchTrackerView: View {
         }
         // .task cancels automatically when the view goes away
         .task(id: pollGeneration) { await poll() }
+        // Keep running with the wrist down for the length of the game
+        .task { if !game.isFinal { await BackgroundSession.shared.start() } }
+        .onDisappear { BackgroundSession.shared.stop() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { pollGeneration += 1 }
         }
@@ -283,6 +286,7 @@ struct PitchTrackerView: View {
                     WKInterfaceDevice.current().play(pitch.result.haptic)
                 }
                 snapshot = snap
+                if snap.isFinal { BackgroundSession.shared.stop() }
             } catch {
                 // Keep showing the last good snapshot; next poll will retry
             }

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>WKBackgroundModes</key>
+	<array>
+		<string>workout-processing</string>
+	</array>
+	<key>NSHealthShareUsageDescription</key>
+	<string>PitchTracker runs a background session during a game so pitch haptics keep working with your wrist down.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>PitchTracker runs a background session during a game so pitch haptics keep working with your wrist down. No workouts are saved.</string>
+</dict>
+</plist>
