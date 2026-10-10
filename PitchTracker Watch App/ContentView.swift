@@ -54,6 +54,7 @@ struct ContentView: View {
 // MARK: - Game List
 
 struct GameListView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @State private var games: [MLBGame] = []
     @State private var isLoading = true
     @State private var errorMessage: String?
@@ -74,6 +75,8 @@ struct GameListView: View {
                         .font(.system(size: 10))
                         .foregroundColor(.red)
                         .multilineTextAlignment(.center)
+                    Button("Retry") { Task { await loadGames() } }
+                        .font(.system(size: 11, weight: .semibold))
                 } else if games.isEmpty {
                     Text("No games today")
                         .font(.system(size: 11))
@@ -90,6 +93,10 @@ struct GameListView: View {
             .padding(.horizontal, 4)
         }
         .task { await loadGames() }
+        // Retry on wrist raise after a failure, e.g. once the watch is back near the phone
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active && errorMessage != nil { Task { await loadGames() } }
+        }
     }
 
     func loadGames() async {
@@ -98,9 +105,32 @@ struct GameListView: View {
         do {
             games = try await MLBService.fetchTodaysGames()
         } catch {
-            errorMessage = "Couldn't load games"
+            errorMessage = Self.describe(error)
         }
         isLoading = false
+    }
+
+    // Say what actually failed so the problem can be fixed from the watch
+    static func describe(_ error: Error) -> String {
+        if let urlError = error as? URLError {
+            switch urlError.code {
+            case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed:
+                return "No internet connection.\nCheck Wi-Fi, cellular, or that your iPhone is nearby."
+            case .timedOut:
+                return "MLB didn't respond in time."
+            case .cannotFindHost, .dnsLookupFailed, .cannotConnectToHost:
+                return "Couldn't reach MLB (\(urlError.code.rawValue))."
+            default:
+                return "Network error (\(urlError.code.rawValue))."
+            }
+        }
+        if let httpError = error as? MLBHTTPError {
+            return "MLB server error (HTTP \(httpError.statusCode))."
+        }
+        if error is DecodingError {
+            return "Unexpected data from MLB."
+        }
+        return "Couldn't load games: \(error.localizedDescription)"
     }
 }
 

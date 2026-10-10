@@ -275,7 +275,20 @@ enum LivePitchResult {
 
 // MARK: - Service
 
+struct MLBHTTPError: Error {
+    let statusCode: Int
+}
+
 class MLBService {
+
+    // Fails on non-2xx so a server error page shows as an HTTP error, not a confusing decode error
+    private static func get(_ url: URL) async throws -> Data {
+        let (data, response) = try await URLSession.shared.data(from: url)
+        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+            throw MLBHTTPError(statusCode: http.statusCode)
+        }
+        return data
+    }
 
     static func fetchTodaysGames() async throws -> [MLBGame] {
         let dateFormatter = DateFormatter()
@@ -287,7 +300,7 @@ class MLBService {
         let urlString = "https://statsapi.mlb.com/api/v1/schedule?sportId=1&date=\(today)&hydrate=team"
         guard let url = URL(string: urlString) else { throw URLError(.badURL) }
 
-        let (data, _) = try await URLSession.shared.data(from: url)
+        let data = try await get(url)
         let decoded = try JSONDecoder().decode(ScheduleResponse.self, from: data)
         return decoded.dates.first?.games ?? []
     }
@@ -307,7 +320,7 @@ class MLBService {
         let urlString = "https://statsapi.mlb.com/api/v1.1/game/\(gamePk)/feed/live?fields=\(liveFields)"
         guard let url = URL(string: urlString) else { throw URLError(.badURL) }
 
-        let (data, _) = try await URLSession.shared.data(from: url)
+        let data = try await get(url)
         let decoded = try JSONDecoder().decode(LiveGameResponse.self, from: data)
 
         let line = decoded.liveData.linescore
