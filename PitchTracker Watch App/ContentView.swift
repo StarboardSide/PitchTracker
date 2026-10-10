@@ -156,6 +156,8 @@ struct PitchTrackerView: View {
     @State private var isLoading = true
     // Bumped when the app becomes active so polling restarts with an immediate fetch on wrist raise
     @State private var pollGeneration = 0
+    // Persisted across launches; muting also ends the background session, which only exists for haptics
+    @AppStorage("hapticsEnabled") private var hapticsEnabled = true
 
     var body: some View {
         ScrollView {
@@ -171,6 +173,13 @@ struct PitchTrackerView: View {
                         .font(.system(size: 9, weight: .medium, design: .monospaced))
                         .foregroundColor(.gray)
                     Spacer()
+                    Button(action: { hapticsEnabled.toggle() }) {
+                        Image(systemName: hapticsEnabled ? "bell.fill" : "bell.slash")
+                            .font(.system(size: 11))
+                            .foregroundColor(hapticsEnabled ? Color(red: 0.78, green: 0.72, blue: 0.44) : .gray)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(hapticsEnabled ? "Mute pitch haptics" : "Unmute pitch haptics")
                 }
 
                 if let s = snapshot {
@@ -271,7 +280,14 @@ struct PitchTrackerView: View {
         // .task cancels automatically when the view goes away
         .task(id: pollGeneration) { await poll() }
         // Keep running with the wrist down for the length of the game
-        .task { if !game.isFinal { await BackgroundSession.shared.start() } }
+        .task { if !game.isFinal && hapticsEnabled { await BackgroundSession.shared.start() } }
+        .onChange(of: hapticsEnabled) { _, enabled in
+            if enabled && !game.isFinal && snapshot?.isFinal != true {
+                Task { await BackgroundSession.shared.start() }
+            } else {
+                BackgroundSession.shared.stop()
+            }
+        }
         .onDisappear { BackgroundSession.shared.stop() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { pollGeneration += 1 }
@@ -282,7 +298,7 @@ struct PitchTrackerView: View {
         while !Task.isCancelled {
             do {
                 let snap = try await MLBService.fetchLiveGame(gamePk: game.gamePk)
-                if let prev = snapshot, let pitch = newPitch(in: snap, since: prev) {
+                if hapticsEnabled, let prev = snapshot, let pitch = newPitch(in: snap, since: prev) {
                     WKInterfaceDevice.current().play(pitch.result.haptic)
                 }
                 snapshot = snap
