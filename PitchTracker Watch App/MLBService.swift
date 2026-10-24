@@ -120,6 +120,33 @@ struct LiveGameData: Codable {
 struct LiveData: Codable {
     let linescore: Linescore
     let plays: Plays
+    let boxscore: Boxscore?
+}
+
+// Only used for the current pitcher's game pitch count
+struct Boxscore: Codable {
+    let teams: BoxscoreTeams?
+}
+
+struct BoxscoreTeams: Codable {
+    let home: BoxscoreTeam?
+    let away: BoxscoreTeam?
+}
+
+struct BoxscoreTeam: Codable {
+    let players: [String: BoxscorePlayer]?  // keyed "ID<playerId>"
+}
+
+struct BoxscorePlayer: Codable {
+    let stats: BoxscorePlayerStats?
+}
+
+struct BoxscorePlayerStats: Codable {
+    let pitching: PitchingStats?
+}
+
+struct PitchingStats: Codable {
+    let numberOfPitches: Int?
 }
 
 struct Linescore: Codable {
@@ -245,6 +272,7 @@ struct LiveSnapshot {
     let onSecond: Bool
     let onThird: Bool
     let isFinal: Bool
+    let pitcherPitchCount: Int?  // current pitcher's total this game
 }
 
 struct LivePitch: Identifiable {
@@ -313,6 +341,7 @@ class MLBService {
         "teams", "home", "away", "runs", "offense", "first", "second", "third", "plays", "currentPlay", "count", "playEvents", "about",
         "atBatIndex", "matchup", "batter", "pitcher", "id", "fullName", "batSide", "pitchHand",
         "code", "isPitch", "details", "call", "description", "type", "isInPlay", "isStrike", "isBall",
+        "boxscore", "players", "stats", "pitching", "numberOfPitches",
         "pitchData", "coordinates", "pX", "pZ", "strikeZoneTop", "strikeZoneBottom", "startSpeed", "endSpeed",
     ].joined(separator: ",")
 
@@ -347,8 +376,16 @@ class MLBService {
             onFirst: line.offense?.first != nil,
             onSecond: line.offense?.second != nil,
             onThird: line.offense?.third != nil,
-            isFinal: decoded.gameData?.status?.abstractGameState == "Final"
+            isFinal: decoded.gameData?.status?.abstractGameState == "Final",
+            pitcherPitchCount: pitchCount(for: matchup?.pitcher?.id, in: decoded.liveData.boxscore)
         )
+    }
+
+    private static func pitchCount(for pitcherId: Int?, in boxscore: Boxscore?) -> Int? {
+        guard let id = pitcherId, let teams = boxscore?.teams else { return nil }
+        let key = "ID\(id)"
+        let player = teams.home?.players?[key] ?? teams.away?.players?[key]
+        return player?.stats?.pitching?.numberOfPitches
     }
 
     private static func extractPitches(from events: [PlayEvent]) -> [LivePitch] {

@@ -282,9 +282,12 @@ struct PitchTrackerView: View {
                             .foregroundColor(.gray)
                     }
 
-                    Text("\(s.pitches.count) pitch\(s.pitches.count == 1 ? "" : "es") this AB")
-                        .font(.system(size: 10, design: .monospaced))
-                        .foregroundColor(Color(red: 0.29, green: 0.38, blue: 0.25))
+                    // Pitcher's total for the game, a fatigue gauge
+                    if let total = s.pitcherPitchCount {
+                        Text("\(total) pitch\(total == 1 ? "" : "es") · \(s.pitcherName ?? "pitcher")")
+                            .font(.system(size: 10, design: .monospaced))
+                            .foregroundColor(Color(red: 0.29, green: 0.38, blue: 0.25))
+                    }
 
                     Spacer(minLength: 0)
                 } else if isLoading {
