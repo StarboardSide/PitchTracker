@@ -14,16 +14,6 @@ extension LivePitchResult {
         }
     }
 
-    // Distinct feel per outcome so you can tell what happened without looking
-    var haptic: WKHapticType {
-        switch self {
-        case .calledStrike, .swingingStrike: return .directionUp
-        case .ball: return .directionDown
-        case .foul: return .click
-        case .inPlay: return .success
-        case .other: return .click
-        }
-    }
 
     var label: String {
         switch self {
@@ -64,7 +54,7 @@ struct GameListView: View {
         ScrollView {
             VStack(spacing: 6) {
                 Text("TODAY'S GAMES")
-                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                    .font(.system(size: 12, weight: .bold, design: .monospaced))
                     .foregroundColor(Color(red: 0.78, green: 0.72, blue: 0.44))
                     .padding(.bottom, 4)
 
@@ -155,17 +145,17 @@ struct GameRowView: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(game.awayTeam) @ \(game.homeTeam)")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 15, weight: .semibold))
                     .foregroundColor(.white)
                 if game.isLive || game.isFinal {
                     Text("\(game.awayScore)–\(game.homeScore)")
-                        .font(.system(size: 10, design: .monospaced))
+                        .font(.system(size: 13, design: .monospaced))
                         .foregroundColor(.gray)
                 }
             }
             Spacer()
             Text(statusBadge)
-                .font(.system(size: 8, weight: .bold, design: .monospaced))
+                .font(.system(size: 11, weight: .bold, design: .monospaced))
                 .foregroundColor(statusColor)
         }
         .padding(.horizontal, 6)
@@ -195,45 +185,45 @@ struct PitchTrackerView: View {
                 // Top bar — back + score line
                 HStack {
                     Button(action: onBack) {
-                        Image(systemName: "chevron.left").font(.system(size: 11))
+                        Image(systemName: "chevron.left").font(.system(size: 14))
                     }
                     .buttonStyle(.plain)
                     Spacer()
                     Text("\(game.awayTeam) \(snapshot?.awayScore ?? 0)–\(snapshot?.homeScore ?? 0) \(game.homeTeam)")
-                        .font(.system(size: 9, weight: .medium, design: .monospaced))
+                        .font(.system(size: 12, weight: .medium, design: .monospaced))
                         .foregroundColor(.gray)
                     Spacer()
                     Button(action: { hapticsEnabled.toggle() }) {
                         Image(systemName: hapticsEnabled ? "bell.fill" : "bell.slash")
-                            .font(.system(size: 11))
+                            .font(.system(size: 14))
                             .foregroundColor(hapticsEnabled ? Color(red: 0.78, green: 0.72, blue: 0.44) : .gray)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(hapticsEnabled ? "Mute pitch haptics" : "Unmute pitch haptics")
+                    .accessibilityLabel(hapticsEnabled ? "Mute run-scored haptic" : "Unmute run-scored haptic")
                 }
 
                 if let s = snapshot {
                     // Pitcher line
                     HStack(spacing: 4) {
                         Text(s.pitcherName ?? "—")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.system(size: 14, weight: .semibold))
                             .foregroundColor(.white)
                             .lineLimit(1)
                         if let hand = s.pitchHand {
                             Text("\(hand)HP")
-                                .font(.system(size: 7, weight: .medium, design: .monospaced))
+                                .font(.system(size: 10, weight: .medium, design: .monospaced))
                                 .foregroundColor(.gray)
                         }
                         Spacer()
                         Text("\(s.isTopInning ? "▲" : "▼")\(s.inning)")
-                            .font(.system(size: 8, design: .monospaced))
+                            .font(.system(size: 15, weight: .bold, design: .monospaced))
                             .foregroundColor(.gray)
                         HStack(spacing: 2) {
                             ForEach(0..<3) { i in
                                 Circle()
                                     .fill(i < s.outs ? Color(red: 0.78, green: 0.72, blue: 0.44) : Color.clear)
                                     .overlay(Circle().stroke(Color.gray, lineWidth: 0.8))
-                                    .frame(width: 4, height: 4)
+                                    .frame(width: 7, height: 7)
                             }
                         }
                     }
@@ -241,18 +231,18 @@ struct PitchTrackerView: View {
                     // Batter line
                     HStack(spacing: 4) {
                         Text(s.batterName ?? "—")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.system(size: 14, weight: .semibold))
                             .foregroundColor(Color(red: 0.78, green: 0.72, blue: 0.44))
                             .lineLimit(1)
                         if let side = s.batSide {
                             Text("\(side)HB")
-                                .font(.system(size: 7, weight: .medium, design: .monospaced))
+                                .font(.system(size: 10, weight: .medium, design: .monospaced))
                                 .foregroundColor(.gray)
                         }
                         Spacer()
                         // Count sits on the batter line to leave room for a bigger zone
                         Text("\(s.balls)-\(s.strikes)")
-                            .font(.system(size: 18, weight: .bold, design: .rounded))
+                            .font(.system(size: 22, weight: .bold, design: .rounded))
                             .foregroundColor(.white)
                     }
 
@@ -270,17 +260,17 @@ struct PitchTrackerView: View {
                     if let last = s.pitches.last {
                         VStack(spacing: 1) {
                             Text(last.result.label.uppercased())
-                                .font(.system(size: 9, weight: .bold, design: .monospaced))
+                                .font(.system(size: 12, weight: .bold, design: .monospaced))
                                 .foregroundColor(last.result.color)
                             HStack(spacing: 4) {
                                 if let mph = last.speedMph {
                                     Text(String(format: "%.1f", mph) + " mph")
-                                        .font(.system(size: 8, design: .monospaced))
+                                        .font(.system(size: 11, design: .monospaced))
                                         .foregroundColor(.white)
                                 }
                                 if let type = last.pitchType {
                                     Text(type)
-                                        .font(.system(size: 8, design: .monospaced))
+                                        .font(.system(size: 11, design: .monospaced))
                                         .foregroundColor(.gray)
                                         .lineLimit(1)
                                 }
@@ -288,12 +278,12 @@ struct PitchTrackerView: View {
                         }
                     } else {
                         Text("WAITING FOR PITCH")
-                            .font(.system(size: 8, design: .monospaced))
+                            .font(.system(size: 11, design: .monospaced))
                             .foregroundColor(.gray)
                     }
 
                     Text("\(s.pitches.count) pitch\(s.pitches.count == 1 ? "" : "es") this AB")
-                        .font(.system(size: 7, design: .monospaced))
+                        .font(.system(size: 10, design: .monospaced))
                         .foregroundColor(Color(red: 0.29, green: 0.38, blue: 0.25))
 
                     Spacer(minLength: 0)
@@ -328,8 +318,10 @@ struct PitchTrackerView: View {
         while !Task.isCancelled {
             do {
                 let snap = try await MLBService.fetchLiveGame(gamePk: game.gamePk)
-                if hapticsEnabled, let prev = snapshot, let pitch = newPitch(in: snap, since: prev) {
-                    WKInterfaceDevice.current().play(pitch.result.haptic)
+                // Buzz only when a run scores; per-pitch haptics were too hard to tell apart
+                if hapticsEnabled, let prev = snapshot,
+                   snap.homeScore + snap.awayScore > prev.homeScore + prev.awayScore {
+                    WKInterfaceDevice.current().play(.notification)
                 }
                 snapshot = snap
                 if snap.isFinal { BackgroundSession.shared.stop() }
@@ -341,14 +333,6 @@ struct PitchTrackerView: View {
         }
     }
 
-    // The most recent pitch that wasn't in the previous snapshot, if any.
-    // Handles new at-bats too, so the first pitch to each batter buzzes.
-    private func newPitch(in snap: LiveSnapshot, since prev: LiveSnapshot) -> LivePitch? {
-        if snap.atBatIndex == prev.atBatIndex {
-            return snap.pitches.count > prev.pitches.count ? snap.pitches.last : nil
-        }
-        return snap.atBatIndex > prev.atBatIndex ? snap.pitches.last : nil
-    }
 }
 
 // MARK: - Strike Zone
