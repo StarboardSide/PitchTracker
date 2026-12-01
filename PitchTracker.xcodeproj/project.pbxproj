@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		06C792812FA8D145007673DC /* PitchTracker Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 06C792802FA8D145007673DC /* PitchTracker Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		06C7929B2FA8D146007673DC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 06C7929A2FA8D146007673DC /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -37,6 +38,7 @@
 /* Begin PBXFileReference section */
 		06C7927A2FA8D145007673DC /* PitchTracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PitchTracker.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		06C792802FA8D145007673DC /* PitchTracker Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "PitchTracker Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		06C7929A2FA8D146007673DC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -61,6 +63,7 @@
 		06C792732FA8D145007673DC = {
 			isa = PBXGroup;
 			children = (
+				06C7929C2FA8D146007673DC /* PitchTracker */,
 				06C792842FA8D145007673DC /* PitchTracker Watch App */,
 				06C7927B2FA8D145007673DC /* Products */,
 			);
@@ -73,6 +76,14 @@
 				06C792802FA8D145007673DC /* PitchTracker Watch App.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		06C7929C2FA8D146007673DC /* PitchTracker */ = {
+			isa = PBXGroup;
+			children = (
+				06C7929A2FA8D146007673DC /* Assets.xcassets */,
+			);
+			path = PitchTracker;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -127,7 +138,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 2640;
-				LastUpgradeCheck = 2700;
+				LastUpgradeCheck = 2720;
 				TargetAttributes = {
 					06C792792FA8D145007673DC = {
 						CreatedOnToolsVersion = 26.4.1;
@@ -162,6 +173,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				06C7929B2FA8D146007673DC /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -229,6 +241,7 @@
 				COPY_PHASE_STRIP = NO;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = WC9FQJQNW8;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -292,6 +305,7 @@
 				COPY_PHASE_STRIP = NO;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = WC9FQJQNW8;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -319,7 +333,6 @@
 				CODE_SIGN_ENTITLEMENTS = "PitchTracker Watch App/PitchTracker Watch App.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = WC9FQJQNW8;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "PitchTracker-Watch-App-Info.plist";
@@ -354,7 +367,6 @@
 				CODE_SIGN_ENTITLEMENTS = "PitchTracker Watch App/PitchTracker Watch App.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = WC9FQJQNW8;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "PitchTracker-Watch-App-Info.plist";
@@ -385,9 +397,9 @@
 		06C792922FA8D146007673DC /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = WC9FQJQNW8;
 				INFOPLIST_KEY_CFBundleDisplayName = PitchTracker;
 				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
 				MARKETING_VERSION = 1.0;
@@ -403,9 +415,9 @@
 		06C792932FA8D146007673DC /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = WC9FQJQNW8;
 				INFOPLIST_KEY_CFBundleDisplayName = PitchTracker;
 				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
 				MARKETING_VERSION = 1.0;
